@@ -1,17 +1,15 @@
 # @trysac/node-redis-semantic-cache
 
-> Semantic cache for LLM answers on Redis: reuses answers to similar questions by embedding similarity, with threshold, prompt-version invalidation and measured savings TypeScript library for Node.js 20+, published as ES modules with type declarations. MIT.
+> Semantic cache for LLM answers on Redis: reuses answers to similar questions by embedding similarity, with a tunable threshold, prompt-version invalidation and measured savings. TypeScript library for Node.js 20+, published as ES modules with type declarations. MIT.
 
 ## Docs
 
-- [README](README.md): problem, installation and usage example
-- [AGENTS.md](AGENTS.md): commands, folder map, conventions and limits for contributors and agents
-- [Architecture](docs/ARCHITECTURE.md): modules and boundaries
-- [Testing](docs/TESTING.md): how tests and coverage work
-- [Decisions](docs/decisions/0001-record-architecture-decisions.md): architecture decision records
+- [README](README.md): problem, installation, usage example and API summary
+- [Architecture](docs/ARCHITECTURE.md): modules, data flow and Redis key layout
+- [Testing](docs/TESTING.md): test files and how to run them
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
-- [Stack](docs/STACK.md): tools used and discarded
-- [Project record](docs/PROJECT.md): objective, scope, timeline and effort metrics
-- [Changelog](CHANGELOG.md)
+- [Stack](docs/STACK.md): tools and dependencies used
+- [Project record](docs/PROJECT.md): objective, scope and effort metrics

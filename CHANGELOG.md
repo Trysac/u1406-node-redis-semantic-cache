@@ -9,4 +9,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added `SemanticCache` with threshold lookup, prompt-version invalidation, in-memory and Redis stores, threshold evaluation and savings reports.
 - Initial project structure from the factory utility template.

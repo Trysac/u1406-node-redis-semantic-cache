@@ -1,31 +1,45 @@
 # Security practices
 
-How this repository keeps the package and its users safe. The disclosure policy is in
-[../SECURITY.md](../SECURITY.md).
+This document describes the threat model of the library and the limits of what it defends against. The disclosure policy is in [../SECURITY.md](../SECURITY.md).
+
+## Threat model
+
+### Defended
+
+- Oversized or blank questions and answers are rejected before embedding or storage (INVALID_INPUT).
+- Embeddings must be non-empty arrays of at most 4096 finite numbers; anything else is rejected.
+- Configuration values (threshold, lengths, capacities, namespace, prices) are validated and rejected with INVALID_CONFIG.
+- Entries of different prompt versions never answer each other; the Redis index key encodes the version.
+- Corrupt, non-JSON, malformed or oversized Redis entries are rejected with STORE_FAILURE instead of being returned.
+- Error messages name the parameter and its limit; they do not repeat the input text.
+- Redis key namespace is restricted to letters, digits, underscores and hyphens.
+
+### Not defended
+
+- Redis access control, authentication and transport encryption are the caller's responsibility; the library does not configure the client.
+- Cached answers are returned as stored, without checking their content. Anyone able to write to the store can supply answers that will be served.
+- Question text and answers are stored in plain text in the store, and the embeddings derived from questions are stored as well. The library does not encrypt or redact them.
+- A similarity threshold does not guarantee a correct answer: a hit may return an answer to a different question when the threshold is too low. Use evaluateThresholds on your own questions.
+- The bundled hash embedder is not a semantic model and is not suitable for production similarity.
+- No rate limiting, quota or abuse control is performed.
+
+### Limits of the implementation
+
+- `lookup` reads all records of the prompt version and compares each one; cost grows linearly with the number of entries.
+- The Redis store writes the entry and then the index membership in two separate commands, and eviction reads the whole version index on each write. A failure between commands can leave an entry without an index member, and concurrent writers can exceed `maxEntriesPerVersion` briefly.
+- The in-memory store is limited to one process and is lost when the process stops.
+- Limits are enforced on lengths of text in characters, not on bytes.
 
 ## Secrets
 
-- No secrets, tokens or credentials in the repository, commit history, logs or prompts.
-- `gitleaks` runs as the last step of `npm run check` and as a dedicated CI job. Its configuration is
-  `.gitleaks.toml`.
-- Publishing credentials live only in the CI secret store or the maintainer's local npm configuration.
+- No secrets, tokens or credentials belong in the repository, in logs or in stored entries.
+- Redis credentials are supplied by the caller through their own client.
 
 ## Dependencies
 
-- Runtime dependencies are avoided; development dependencies are limited to the toolchain listed in
-  [STACK.md](STACK.md).
-- Dependabot opens weekly updates for npm packages and GitHub Actions.
-- Commit the generated `package-lock.json` so installs are reproducible.
-
-## Code
-
-- No `eval`, dynamic `Function` construction or shelling out from library code.
-- Inputs from callers are validated and rejected with explicit errors.
-- The `security` step of `npm run check` runs ESLint with eslint-plugin-security only (Biome stays the
-  linter). Its configuration is `scripts/eslint-security.config.mjs`; inline `eslint-disable` comments are
-  ignored, so a finding is fixed in the code, never silenced.
+- ioredis (>=5, <6) is the only allowed dependency and is used only by the real-Redis test.
+- Commit the generated lock file so installs are reproducible.
 
 ## Publishing
 
-- Packages are published from a clean checkout after `npm run check` passes.
-- Only `dist/` is included in the published tarball.
+- The package is prepared for publishing but has not been uploaded to a package registry.
